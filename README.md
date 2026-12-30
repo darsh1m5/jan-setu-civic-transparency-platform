@@ -238,7 +238,7 @@ audit history, then evaluate a better classifier on labelled data. See
 
 ## Team
 
-Built together at a hackathon by [Darsh Mahobia](https://github.com/darsh1m5) and a teammate.
+Built together for SIH (Smart India Hackathon) by [Darsh Mahobia](https://github.com/darsh1m5) and the team.
 
 The initial application was scaffolded with v0 by Vercel. A later security, testing and
 documentation pass was done with AI assistance (Claude).

@@ -218,12 +218,7 @@ audit history, then evaluate a better classifier on labelled data. See
 [Setup](docs/setup-guide.md) ·
 [Contributing](docs/contribution-guide.md)
 
-## Author and contributors
 
-| Name | Contribution |
-|---|---|
-| _[Your name]_ | _[What you personally built]_ |
-| _[Teammate, if any]_ | _[Verified contribution]_ |
 
 The initial application used v0 by Vercel. A later security, testing and documentation
 pass was done with AI assistance (Claude).

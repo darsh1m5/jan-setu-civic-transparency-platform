@@ -1,17 +1,21 @@
 'use client'
 
+import { useState } from 'react'
 import useSWR from 'swr'
 import { ClipboardCheck, Loader2, MapPin } from 'lucide-react'
 import { getDepartmentComplaints, updateComplaintStatus } from '@/app/actions/complaints'
 import { StatusBadge } from '@/components/data-explorer'
-
-const STATUS_FLOW = ['reported', 'acknowledged', 'in_progress', 'resolved']
+import { COMPLAINT_STATUSES } from '@/lib/validation'
 
 export function Manage({ department }: { department: string | null }) {
   const { data: complaints, isLoading, mutate } = useSWR('department-complaints', getDepartmentComplaints)
 
+  const [error, setError] = useState<string | null>(null)
+
   const setStatus = async (id: string, status: string) => {
-    await updateComplaintStatus(id, status)
+    setError(null)
+    const response = await updateComplaintStatus(id, status)
+    if (!response.ok) setError(response.error)
     mutate()
   }
 
@@ -27,6 +31,8 @@ export function Manage({ department }: { department: string | null }) {
         </div>
       )}
 
+      {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
+
       <div className="mt-6 space-y-3">
         {complaints?.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#171d25] p-4">
@@ -41,7 +47,7 @@ export function Manage({ department }: { department: string | null }) {
             <div className="flex items-center gap-3">
               <StatusBadge status={c.status} />
               <select value={c.status} onChange={(e) => setStatus(c.id, e.target.value)} className="rounded-lg border border-white/10 bg-[#10151c] px-2.5 py-1.5 text-xs capitalize outline-none focus:border-[#d8c99d]">
-                {STATUS_FLOW.map((s) => (
+                {COMPLAINT_STATUSES.map((s) => (
                   <option key={s} value={s} className="capitalize">
                     {s.replace('_', ' ')}
                   </option>

@@ -71,11 +71,14 @@ export function Admin() {
 function TenderApplications({ tenderId, onAwarded }: { tenderId: string; onAwarded: () => void }) {
   const { data: applications, isLoading, mutate } = useSWR(['tender-applications', tenderId], () => getApplicationsForTender(tenderId))
   const [awarding, setAwarding] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const award = async (applicationId: string) => {
     setAwarding(applicationId)
+    setError(null)
     try {
-      await awardTender(tenderId, applicationId)
+      const response = await awardTender(tenderId, applicationId)
+      if (!response.ok) setError(response.error)
       mutate()
       onAwarded()
     } finally {
@@ -86,6 +89,7 @@ function TenderApplications({ tenderId, onAwarded }: { tenderId: string; onAward
   return (
     <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
       {isLoading && <p className="text-xs text-[#8995a3]">Loading applications…</p>}
+      {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
       {applications?.map((a) => (
         <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#10151c] p-3 text-sm">
           <div>
@@ -127,8 +131,9 @@ function TenderForm({ onCreated }: { onCreated: () => void }) {
     setError(null)
     try {
       const coords = LOCALITY_COORDS[locality]
-      await createTender({ title, description, department, category, budget, warrantyMonths, deadline, lat: coords.lat, lng: coords.lng })
-      onCreated()
+      const response = await createTender({ title, description, department, category, budget, warrantyMonths, deadline, lat: coords.lat, lng: coords.lng })
+      if (!response.ok) setError(response.error)
+      else onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create the tender.')
     } finally {
@@ -166,7 +171,7 @@ function TenderForm({ onCreated }: { onCreated: () => void }) {
       </label>
       <label className="block text-xs">
         <span className="uppercase tracking-wide text-[#8995a3]">Budget (₹)</span>
-        <input required type="number" min={0} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]" />
+        <input required type="number" min={1} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]" />
       </label>
       <label className="block text-xs">
         <span className="uppercase tracking-wide text-[#8995a3]">Warranty (months)</span>

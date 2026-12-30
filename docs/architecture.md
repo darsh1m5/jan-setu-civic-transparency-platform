@@ -1,22 +1,67 @@
-# Architecture Overview
+# Architecture
 
-## High-level structure
+Jan Setu is a single Next.js 16 App Router application backed by PostgreSQL. There is
+no separate API service: the browser calls **server actions**, and Better Auth owns
+one catch-all route handler.
 
-- **Presentation:** Next.js App Router pages and React components in `app/` and `components/`.
-- **Server operations:** Server actions in `app/actions/` handle complaint, tender, and application workflows.
-- **Authentication:** Better Auth is configured in `lib/auth.ts`; the route handler is under `app/api/auth/[...all]/route.ts`.
-- **Persistence:** Drizzle ORM uses the PostgreSQL driver from `lib/db/index.ts`; table definitions are in `lib/db/schema.ts`.
-- **Classification and locality helpers:** `lib/classify.ts` implements heuristic complaint classification; `lib/data.ts` provides locality lookup and deterministic demo data.
-- **Analytics UI:** Components such as `aggregation.tsx`, `data-explorer.tsx`, and `regression.tsx` present exploratory views over the demonstration dataset.
+```mermaid
+flowchart TB
+  subgraph Browser
+    UI["React 19 client components"]
+    Demo["Analytics views<br/>(aggregation, regression, explorer, ledger)"]
+    Preview["classify() preview"]
+  end
+  subgraph Next["Next.js server"]
+    Page["app/page.tsx<br/>reads session"]
+    Actions["Server actions<br/>app/actions/*"]
+    Guard["session, role and input checks<br/>lib/session.ts, lib/validation.ts"]
+    Auth["Better Auth<br/>/api/auth/[...all]"]
+    Classify["classify()"]
+    ORM["Drizzle ORM + pg pool"]
+  end
+  DB[("PostgreSQL")]
+  Data["lib/data.ts<br/>seeded demo data"]
 
-## Main flows
+  UI -->|initial request| Page
+  UI -->|SWR reads and mutations| Actions
+  UI -->|sign up, in, out| Auth
+  Page --> Auth
+  Actions --> Guard
+  Guard --> Auth
+  Actions --> Classify
+  Actions --> ORM
+  Auth --> ORM
+  ORM --> DB
+  Demo --> Data
+  Preview --> Data
+  Classify --> Data
+```
 
-1. A signed-in citizen submits a description and coordinates. The server action classifies the text, finds the nearest configured locality, and stores a complaint record.
-2. Department users retrieve complaints for their configured department and can update complaint status.
-3. Administrators create tenders, review contractor applications, award tenders, and update utilisation.
-4. Contractors view open tenders and submit proposals.
-5. Analytics components explore the deterministic sample dataset in `lib/data.ts`.
+## Two separate data worlds
 
-## Role model
+This is the most important thing to understand about the codebase.
 
-The application code defines `citizen`, `department`, `admin`, and `contractor` roles. Role enforcement is not yet comprehensive; see the security notes in the root README. Do not use this architecture as evidence of production-grade access control.
+| Source | Used by |
+|---|---|
+| **PostgreSQL** | Accounts, citizen reports, department queue, admin tenders, contractor applications |
+| **`lib/data.ts`** (generated, not real) | Overview figures, Data Explorer, Aggregation, Regression, Tender Ledger |
+
+A tender created by an admin appears to contractors but **not** in the Tender Ledger or
+analytics, and reports are not linked to database tenders. Connecting the two is the
+main piece of future work.
+
+## Rendering and navigation
+
+`app/page.tsx` is a server component. It shows `Login` without a session and
+`AppShell` with one. Views inside `AppShell` are switched with React state, so they
+have no individual URLs.
+
+The role-based menu only controls what is shown. Permissions are enforced inside each
+server action (see [security.md](security.md)).
+
+## Server-side conventions
+
+- `lib/session.ts` resolves the user from the session cookie; client-sent identities are never used.
+- `lib/validation.ts` checks every argument at runtime.
+- Mutations return `{ ok, data }` or `{ ok, error }` (`lib/errors.ts`), because Next.js hides thrown messages in production.
+- Awarding a tender runs in one database transaction.

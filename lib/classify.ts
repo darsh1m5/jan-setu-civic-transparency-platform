@@ -11,11 +11,8 @@ export type ClassificationResult = {
   needsReview: boolean
 }
 
-// Image filenames rarely carry real content signal, but many phone cameras
-// and quick web saves embed a hint (e.g. "streetlight_pole.jpg" or a screen
-// capture named after the issue). We treat that as a small corroborating
-// signal on top of the text model rather than a primary signal, since a
-// production system would replace this with a real vision-model call.
+// A file name such as "streetlight_pole.jpg" adds a small corroborating bonus to
+// the text score. The image itself is never read.
 function imageFilenameSignal(fileName: string | null, category: CategoryConfig) {
   if (!fileName) return 0
   const normalized = fileName.toLowerCase()
@@ -48,10 +45,21 @@ function countPhraseHits(normalized: string, phrases: string[]) {
   return phrases.filter((phrase) => phraseRegex(phrase).test(normalized)).length
 }
 
+// "resolved" must not match "unresolved", and "not fixed" or "no longer working"
+// describe a problem that still exists.
+function suggestsResolved(normalized: string) {
+  return NEGATIONS.some((phrase) => {
+    const escaped = phrase.replace(/\s+/g, '\\s+')
+    const notNegated = "(?<!\\b(?:not|never|isn't|wasn't|hasn't|haven't)\\s+(?:been\\s+|yet\\s+)?)"
+    const stillBroken = phrase === 'no longer' ? '(?!\\s+(?:working|works|functioning|usable|safe))' : ''
+    return new RegExp(`${notNegated}\\b${escaped}\\b${stillBroken}`, 'i').test(normalized)
+  })
+}
+
 export function classify(text: string, hasPhoto: boolean, fileName: string | null = null): ClassificationResult {
   const normalized = ` ${text.toLowerCase().trim()} `
   const wordCount = normalized.trim().split(/\s+/).filter(Boolean).length
-  const hasNegation = NEGATIONS.some((n) => normalized.includes(n))
+  const hasNegation = suggestsResolved(normalized)
 
   const scored = CATEGORY_CONFIG.map((category) => {
     const strongHits = countPhraseHits(normalized, category.strong)
@@ -88,8 +96,8 @@ export function classify(text: string, hasPhoto: boolean, fileName: string | nul
   const needsReview = confidence < 62 || hasNegation
   const rationaleParts = [best.category.rationale]
   if (ambiguous) rationaleParts.push('Signals overlapped with another category, so confidence was reduced.')
-  if (!hasPhoto) rationaleParts.push('Add a photo to strengthen the evidence trail and raise confidence.')
-  else rationaleParts.push('The attached photo is included in the evidence trail and contributed to the score.')
+  if (!hasPhoto) rationaleParts.push('Attaching a photo adds to the confidence score.')
+  else rationaleParts.push('A photo was attached, which adds a fixed amount to the score. Image content is not analysed or stored.')
   if (hasNegation) rationaleParts.push('The description suggests the issue may already be resolved; flagged for confirmation.')
 
   const matchingTender = TENDERS.filter((t) => t.category.key === best.category.key).sort((a, b) => a.progress - b.progress)[0]

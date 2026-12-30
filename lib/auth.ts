@@ -1,7 +1,9 @@
 import { betterAuth } from 'better-auth'
+import { APIError } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from './db'
 import * as schema from './db/schema'
+import { demoRolesEnabled, resolveSignupRole } from './roles'
 
 const devOrigins = [
   'http://localhost:3000',
@@ -41,6 +43,28 @@ export const auth = betterAuth({
         type: 'string',
         required: false,
         input: true,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // `role` and `department` arrive from the browser; decide them here.
+        before: async (newUser) => {
+          const requested = newUser as typeof newUser & { role?: unknown; department?: unknown }
+          const result = resolveSignupRole(requested.role, requested.department, demoRolesEnabled())
+          if (!result.ok) throw new APIError('FORBIDDEN', { message: result.error })
+          return { data: { ...newUser, role: result.role, department: result.department } }
+        },
+      },
+      update: {
+        // Blocks self-promotion through POST /api/auth/update-user.
+        // Operators change roles with scripts/set-role.mjs instead.
+        before: async (changes) => {
+          if ('role' in changes || 'department' in changes) {
+            throw new APIError('FORBIDDEN', { message: 'Role and department cannot be changed from the application' })
+          }
+        },
       },
     },
   },

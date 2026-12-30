@@ -1,4 +1,4 @@
-import { boolean, doublePrecision, integer, numeric, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { boolean, doublePrecision, index, integer, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 // ---- Better Auth tables (do not rename columns) ----
 
@@ -58,7 +58,7 @@ export const verification = pgTable('verification', {
 
 export const complaints = pgTable('complaints', {
   id: text('id').primaryKey(),
-  userId: text('userId').notNull(),
+  userId: text('userId').notNull().references(() => user.id),
   title: text('title').notNull(),
   description: text('description').notNull(),
   category: text('category').notNull(),
@@ -70,11 +70,11 @@ export const complaints = pgTable('complaints', {
   locality: text('locality').notNull(),
   address: text('address'),
   imageUrl: text('imageUrl'),
-  assignedTo: text('assignedTo'),
+  assignedTo: text('assignedTo').references(() => user.id),
   resolutionNote: text('resolutionNote'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})
+}, (t) => [index('complaints_user_idx').on(t.userId), index('complaints_department_idx').on(t.department)])
 
 export const tenders = pgTable('tenders', {
   id: text('id').primaryKey(),
@@ -90,20 +90,20 @@ export const tenders = pgTable('tenders', {
   lat: doublePrecision('lat').notNull(),
   lng: doublePrecision('lng').notNull(),
   locality: text('locality').notNull(),
-  createdBy: text('createdBy').notNull(),
-  awardedTo: text('awardedTo'),
+  createdBy: text('createdBy').notNull().references(() => user.id),
+  awardedTo: text('awardedTo').references(() => user.id),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})
+}, (t) => [index('tenders_status_idx').on(t.status), index('tenders_created_by_idx').on(t.createdBy)])
 
 export const applications = pgTable('applications', {
   id: text('id').primaryKey(),
-  tenderId: text('tenderId').notNull(),
-  contractorId: text('contractorId').notNull(),
+  tenderId: text('tenderId').notNull().references(() => tenders.id, { onDelete: 'cascade' }),
+  contractorId: text('contractorId').notNull().references(() => user.id),
   companyName: text('companyName').notNull(),
   proposalAmount: numeric('proposalAmount').notNull(),
   proposalText: text('proposalText').notNull(),
   status: text('status').notNull().default('pending'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})
+}, (t) => [uniqueIndex('applications_tender_contractor_idx').on(t.tenderId, t.contractorId)])

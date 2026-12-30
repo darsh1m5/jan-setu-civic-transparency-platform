@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Line, Scatter, ScatterChart, XAxis, YAxis, ZAxis } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
+import { linearRegression } from '@/lib/analytics'
 import { COMPLAINTS, formatINR } from '@/lib/data'
 
 type FieldKey = 'sanctioned' | 'spent' | 'resolutionDays' | 'flagged'
@@ -17,22 +18,6 @@ const FIELDS: { key: FieldKey; label: string }[] = [
 function getValue(row: (typeof COMPLAINTS)[number], key: FieldKey) {
   if (key === 'flagged') return row.flagged ? 1 : 0
   return row[key]
-}
-
-function linearRegression(points: { x: number; y: number }[]) {
-  const n = points.length
-  if (n < 2) return { slope: 0, intercept: 0, r2: 0 }
-  const sumX = points.reduce((s, p) => s + p.x, 0)
-  const sumY = points.reduce((s, p) => s + p.y, 0)
-  const meanX = sumX / n
-  const meanY = sumY / n
-  const ssXY = points.reduce((s, p) => s + (p.x - meanX) * (p.y - meanY), 0)
-  const ssXX = points.reduce((s, p) => s + (p.x - meanX) ** 2, 0)
-  const ssYY = points.reduce((s, p) => s + (p.y - meanY) ** 2, 0)
-  const slope = ssXX === 0 ? 0 : ssXY / ssXX
-  const intercept = meanY - slope * meanX
-  const r2 = ssXX === 0 || ssYY === 0 ? 0 : (ssXY * ssXY) / (ssXX * ssYY)
-  return { slope, intercept, r2 }
 }
 
 const chartConfig: ChartConfig = { points: { label: 'Complaints', color: 'var(--chart-1)' }, flagged: { label: 'Flagged', color: 'var(--chart-4)' } }
@@ -60,13 +45,13 @@ export function Regression() {
   ]
 
   const fitLabel = r2 >= 0.7 ? 'Strong' : r2 >= 0.4 ? 'Moderate' : r2 >= 0.15 ? 'Weak' : 'Negligible'
-  const direction = slope >= 0 ? 'increases' : 'decreases'
+  const direction = slope >= 0 ? 'increase' : 'decrease'
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">CivicWise analysis</p>
+      <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">Jan Setu analysis</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Regression Lab</h1>
-      <p className="mt-2 text-[#9ba5b2]">Fit a least-squares linear model between any two numeric fields to surface spending &amp; performance relationships.</p>
+      <p className="mt-2 text-[#9ba5b2]">Fit a least-squares linear model between any two numeric fields in the demonstration dataset.</p>
 
       <div className="mt-6 grid gap-3 rounded-xl border border-white/10 bg-[#171d25] p-5 sm:grid-cols-3">
         <Field label="X axis (independent)">

@@ -53,8 +53,12 @@ export function Report() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const { analysis: result } = await createComplaint({ description, lat: location.lat, lng: location.lng, imageUrl: photo?.url ?? null })
-      setAnalysis(result)
+      const response = await createComplaint({ description, lat: location.lat, lng: location.lng, hasPhoto: !!photo, fileName: photo?.name ?? null })
+      if (!response.ok) {
+        setSubmitError(response.error)
+        return
+      }
+      setAnalysis(response.data.analysis)
       setSubmitted(true)
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Could not submit the complaint.')
@@ -77,13 +81,13 @@ export function Report() {
     <div className="mx-auto max-w-4xl">
       <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">Citizen evidence desk</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Report a civic issue</h1>
-      <p className="mt-2 text-[#9ba5b2]">Add a description, photo, and geotag. The local model explains its category, severity, and department routing.</p>
+      <p className="mt-2 text-[#9ba5b2]">Add a description, photo, and geotag. Rules suggest a category, severity, and department. Your photo stays in your browser and is not uploaded.</p>
 
       {submitted ? (
         <div className="mt-8 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-8">
           <CheckCircle2 className="text-emerald-300" />
           <h2 className="mt-4 text-2xl font-semibold">Complaint submitted for routing</h2>
-          <p className="mt-2 text-[#aab3bf]">Your evidence has been added to the accountability record and routed to the responsible department.</p>
+          <p className="mt-2 text-[#aab3bf]">Your report has been saved and routed to the suggested department.</p>
           {analysis && <Result analysis={analysis} locality={nearest ? `${nearest.name}, ${nearest.city}` : null} />}
           <button onClick={reset} className="mt-6 rounded-lg bg-[#d8c99d] px-4 py-3 text-sm font-semibold text-[#10151c]">
             Submit another issue
@@ -114,7 +118,9 @@ export function Report() {
 
               {photo && (
                 <div className="relative mt-5 inline-block">
-                  <img src={photo.url || '/placeholder.svg'} alt="Uploaded evidence of the reported civic issue" className="h-40 w-56 rounded-lg border border-white/10 object-cover" crossOrigin="anonymous" />
+                  {/* A local blob preview: next/image cannot optimise it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo.url} alt="Preview of the selected photo" className="h-40 w-56 rounded-lg border border-white/10 object-cover" />
                   <button aria-label="Remove picture" onClick={() => setPhoto(null)} className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-[#10151c] text-white ring-1 ring-white/20 hover:bg-red-500/80">
                     <X size={13} />
                   </button>
@@ -144,10 +150,10 @@ export function Report() {
             <div className="rounded-xl border border-white/10 bg-[#171d25] p-5">
               <p className="text-sm font-medium">Reporting tips</p>
               <ul className="mt-3 space-y-3 text-sm leading-6 text-[#aab3bf]">
-                <li>Mention the exact issue type (e.g. "streetlight", "pothole", "drain blocked", "garbage dump", "pipe burst") for the strongest match.</li>
+                <li>Mention the exact issue type (e.g. &quot;streetlight&quot;, &quot;pothole&quot;, &quot;drain blocked&quot;, &quot;garbage dump&quot;, &quot;pipe burst&quot;) for the strongest match.</li>
                 <li>Add a nearby landmark or locality so staff can find the asset quickly.</li>
-                <li>Attach a photo — it visibly raises the model&apos;s confidence and strengthens the evidence trail.</li>
-                <li>Geotagging places the report on Jan Setu&apos;s Dehradun map and routes it to the nearest locality.</li>
+                <li>A photo adds a fixed amount to the confidence score. It is not analysed or stored yet.</li>
+                <li>A geotag records your coordinates and the nearest configured Dehradun locality.</li>
               </ul>
             </div>
           </div>
@@ -177,7 +183,7 @@ function Result({ analysis, locality }: { analysis: ClassificationResult; locali
     <div className="mt-6 rounded-xl border border-[#d8c99d]/30 bg-[#d8c99d]/5 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-widest text-[#d8c99d]">Model result</p>
+          <p className="text-xs uppercase tracking-widest text-[#d8c99d]">Classification result</p>
           <h3 className="mt-2 text-xl font-semibold">{analysis.title}</h3>
         </div>
         <span className="rounded-full bg-[#d8c99d] px-3 py-1 text-xs font-semibold text-[#10151c]">{analysis.confidence}% confidence</span>

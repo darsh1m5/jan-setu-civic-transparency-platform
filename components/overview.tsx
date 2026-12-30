@@ -14,7 +14,7 @@ export function Overview({ role, name, onReport, onOpenTender }: { role: Role; n
     <div>
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">{role === 'citizen' ? `Welcome, ${name || 'citizen'}` : 'Live public record — Dehradun'}</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">{role === 'citizen' ? `Welcome, ${name || 'citizen'}` : 'Demonstration data — Dehradun'}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">{title}</h1>
           <p className="mt-2 text-[#9ba5b2]">Illustrative citywide dataset for Dehradun — track evidence, accountability, and the money behind every repair.</p>
         </div>
@@ -51,6 +51,7 @@ export function Overview({ role, name, onReport, onOpenTender }: { role: Role; n
           <BarChart3 className="text-[#d8c99d]" size={20} />
         </div>
         <div className="mt-6 space-y-4">
+          {lowUtilisationTenders.length === 0 && <p className="text-sm text-[#8995a3]">No tenders in the demonstration data currently meet this condition.</p>}
           {lowUtilisationTenders.map((t) => {
             const pct = Math.round((t.spent / t.sanctioned) * 100)
             return (

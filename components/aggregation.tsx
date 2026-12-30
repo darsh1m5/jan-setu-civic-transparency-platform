@@ -4,21 +4,8 @@ import { useMemo, useState } from 'react'
 import { Sigma } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
+import { DIMENSIONS, MEASURES, aggregate, measureRows, type Dimension, type Measure } from '@/lib/analytics'
 import { COMPLAINTS, DEPARTMENTS, formatINR } from '@/lib/data'
-
-type Dimension = 'Department' | 'Defect category' | 'Status' | 'City' | 'Priority'
-type Measure = 'Complaint count' | 'Sum sanctioned (₹)' | 'Sum spent (₹)' | 'Budget variance (₹)' | 'Avg. resolution (d)'
-
-const DIMENSIONS: Dimension[] = ['Department', 'Defect category', 'Status', 'City', 'Priority']
-const MEASURES: Measure[] = ['Complaint count', 'Sum sanctioned (₹)', 'Sum spent (₹)', 'Budget variance (₹)', 'Avg. resolution (d)']
-
-function dimensionKey(row: (typeof COMPLAINTS)[number], dimension: Dimension) {
-  if (dimension === 'Department') return row.category.department
-  if (dimension === 'Defect category') return row.category.label
-  if (dimension === 'Status') return row.status
-  if (dimension === 'City') return row.city
-  return row.priority
-}
 
 const chartConfig: ChartConfig = { value: { label: 'Value', color: 'var(--chart-1)' } }
 
@@ -27,34 +14,19 @@ export function Aggregation() {
   const [measure, setMeasure] = useState<Measure>('Complaint count')
   const [filterDept, setFilterDept] = useState('All departments')
 
-  const grouped = useMemo(() => {
+  const { grouped, overall } = useMemo(() => {
     const rows = COMPLAINTS.filter((c) => filterDept === 'All departments' || c.category.department === filterDept)
-    const groups = new Map<string, typeof rows>()
-    rows.forEach((row) => {
-      const key = dimensionKey(row, dimension)
-      groups.set(key, [...(groups.get(key) ?? []), row])
-    })
-    const results = Array.from(groups.entries()).map(([key, items]) => {
-      let value = 0
-      if (measure === 'Complaint count') value = items.length
-      else if (measure === 'Sum sanctioned (₹)') value = items.reduce((s, i) => s + i.sanctioned, 0)
-      else if (measure === 'Sum spent (₹)') value = items.reduce((s, i) => s + i.spent, 0)
-      else if (measure === 'Budget variance (₹)') value = items.reduce((s, i) => s + (i.sanctioned - i.spent), 0)
-      else value = Math.round(items.reduce((s, i) => s + i.resolutionDays, 0) / items.length)
-      return { key, value, count: items.length }
-    })
-    return results.sort((a, b) => b.value - a.value)
+    return { grouped: aggregate(rows, dimension, measure), overall: measureRows(rows, measure) }
   }, [dimension, measure, filterDept])
 
-  const total = grouped.reduce((s, g) => s + g.value, 0)
   const isCurrency = measure.includes('₹')
   const format = (v: number) => (isCurrency ? formatINR(v) : v.toLocaleString('en-IN'))
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">CivicWise analysis</p>
+      <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">Jan Setu analysis</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Aggregation Studio</h1>
-      <p className="mt-2 text-[#9ba5b2]">Build a group-by summary — pick a dimension and a measure to roll up the data.</p>
+      <p className="mt-2 text-[#9ba5b2]">Build a group-by summary — pick a dimension and a measure to roll up the demonstration data.</p>
 
       <div className="mt-6 grid gap-3 rounded-xl border border-white/10 bg-[#171d25] p-5 sm:grid-cols-3">
         <Field label="Group by">
@@ -100,8 +72,8 @@ export function Aggregation() {
                 </tr>
               ))}
               <tr className="border-t border-white/20">
-                <td className="py-2.5 font-semibold">Total</td>
-                <td className="py-2.5 text-right font-semibold text-[#d8c99d]">{format(measure === 'Avg. resolution (d)' ? Math.round(total / grouped.length) : total)}</td>
+                <td className="py-2.5 font-semibold">{measure === 'Avg. resolution (d)' ? 'Overall average' : 'Total'}</td>
+                <td className="py-2.5 text-right font-semibold text-[#d8c99d]">{format(overall)}</td>
               </tr>
             </tbody>
           </table>
@@ -120,7 +92,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
-function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
+function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: readonly string[] }) {
   return (
     <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]">
       {options.map((opt) => (

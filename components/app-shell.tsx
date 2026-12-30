@@ -68,7 +68,7 @@ export function AppShell({ user }: { user: SessionUser }) {
     <div className="min-h-screen bg-[#10151c] text-[#f4f0e6]">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-[#10151c]/95 px-5 py-4 backdrop-blur md:px-8">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between">
-          <button className="flex items-center gap-3" onClick={() => setView('overview')}>
+          <button className="flex items-center gap-3 text-left" onClick={() => setView('overview')}>
             <span className="grid size-9 place-items-center rounded-lg bg-[#d8c99d] text-[#10151c]">
               <Landmark size={19} />
             </span>
@@ -109,7 +109,7 @@ export function AppShell({ user }: { user: SessionUser }) {
           </nav>
           <div className="mt-8 hidden rounded-xl border border-[#d8c99d]/20 bg-[#d8c99d]/5 p-4 md:block">
             <ShieldCheck size={18} className="mb-3 text-[#d8c99d]" />
-            <p className="text-xs leading-5 text-[#aab3bf]">Every report is linked to a responsible asset, tender, contractor, and public-spending record.</p>
+            <p className="text-xs leading-5 text-[#aab3bf]">Prototype: the ledger and analytics use demonstration data, not official public records.</p>
           </div>
         </aside>
 

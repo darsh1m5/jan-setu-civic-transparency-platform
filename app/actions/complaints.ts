@@ -1,45 +1,48 @@
 'use server'
 
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { complaints } from '@/lib/db/schema'
 import { and, desc, eq } from 'drizzle-orm'
-import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { classify } from '@/lib/classify'
 import { findNearestLocality } from '@/lib/data'
+import { ActionError, runAction } from '@/lib/errors'
+import { getSessionUser, requireRole } from '@/lib/session'
+import { requireComplaintStatus, requireCoordinates, requireText } from '@/lib/validation'
 
-async function getSessionUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Unauthorized')
-  return session.user as typeof session.user & { role: string; department: string | null }
-}
+export async function createComplaint(input: { description: string; lat: number; lng: number; hasPhoto?: boolean; fileName?: string | null }) {
+  return runAction(async () => {
+    const user = await requireRole('citizen')
+    const description = requireText(input.description, 'Description', { min: 3, max: 2000 })
+    const { lat, lng } = requireCoordinates(input.lat, input.lng)
+    const fileName = typeof input.fileName === 'string' ? input.fileName.slice(0, 200) : null
 
-export async function createComplaint(input: { description: string; lat: number; lng: number; imageUrl?: string | null }) {
-  const user = await getSessionUser()
-  const analysis = classify(input.description, !!input.imageUrl)
-  const nearest = findNearestLocality(input.lat, input.lng)
+    // Classified again on the server: the preview computed in the browser is not trusted.
+    const analysis = classify(description, input.hasPhoto === true, fileName)
+    const nearest = findNearestLocality(lat, lng)
 
-  const [row] = await db
-    .insert(complaints)
-    .values({
-      id: crypto.randomUUID(),
-      userId: user.id,
-      title: analysis.category?.label ?? 'Civic issue (needs review)',
-      description: input.description,
-      category: analysis.category?.key ?? 'unclassified',
-      department: analysis.category?.department ?? 'Municipal Corp',
-      status: 'reported',
-      priority: (analysis.severity === 'Needs review' ? 'medium' : analysis.severity.toLowerCase()) as string,
-      lat: input.lat,
-      lng: input.lng,
-      locality: `${nearest.name}, ${nearest.city}`,
-      imageUrl: input.imageUrl ?? null,
-    })
-    .returning()
+    const [row] = await db
+      .insert(complaints)
+      .values({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        title: analysis.category?.label ?? 'Civic issue (needs review)',
+        description,
+        category: analysis.category?.key ?? 'unclassified',
+        department: analysis.category?.department ?? 'Municipal Corp',
+        status: 'reported',
+        priority: analysis.severity === 'Needs review' ? 'medium' : analysis.severity.toLowerCase(),
+        lat,
+        lng,
+        locality: `${nearest.name}, ${nearest.city}`,
+        // Photo upload is not implemented yet, so no image reference is stored.
+        imageUrl: null,
+      })
+      .returning()
 
-  revalidatePath('/')
-  return { row, analysis }
+    revalidatePath('/')
+    return { row, analysis }
+  })
 }
 
 export async function getMyComplaints() {
@@ -48,23 +51,31 @@ export async function getMyComplaints() {
 }
 
 export async function getDepartmentComplaints() {
-  const user = await getSessionUser()
-  if (user.role !== 'department') throw new Error('Forbidden')
+  const user = await requireRole('department')
   if (!user.department) return []
   return db.select().from(complaints).where(eq(complaints.department, user.department)).orderBy(desc(complaints.createdAt))
 }
 
 export async function updateComplaintStatus(id: string, status: string, resolutionNote?: string) {
-  const user = await getSessionUser()
-  if (user.role !== 'department') throw new Error('Forbidden')
-  await db
-    .update(complaints)
-    .set({ status, resolutionNote: resolutionNote ?? undefined, assignedTo: user.id, updatedAt: new Date() })
-    .where(and(eq(complaints.id, id), eq(complaints.department, user.department ?? '')))
-  revalidatePath('/')
+  return runAction(async () => {
+    const user = await requireRole('department')
+    if (!user.department) throw new ActionError('No department is assigned to your account')
+    const complaintId = requireText(id, 'Complaint', { max: 64 })
+    const nextStatus = requireComplaintStatus(status)
+    const note = resolutionNote === undefined ? undefined : requireText(resolutionNote, 'Resolution note', { max: 1000 })
+
+    const updated = await db
+      .update(complaints)
+      .set({ status: nextStatus, resolutionNote: note, assignedTo: user.id, updatedAt: new Date() })
+      .where(and(eq(complaints.id, complaintId), eq(complaints.department, user.department)))
+      .returning({ id: complaints.id })
+    if (updated.length === 0) throw new ActionError('Complaint not found in your department')
+
+    revalidatePath('/')
+  })
 }
 
 export async function getAllComplaints() {
-  await getSessionUser()
+  await requireRole('admin')
   return db.select().from(complaints).orderBy(desc(complaints.createdAt))
 }

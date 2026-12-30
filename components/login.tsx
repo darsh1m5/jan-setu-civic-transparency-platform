@@ -12,7 +12,7 @@ const ROLE_OPTIONS: { value: Role; label: string; hint: string }[] = [
   { value: 'admin', label: 'Admin', hint: 'Create tenders and award contracts' },
 ]
 
-export function Login() {
+export function Login({ roles }: { roles: readonly Role[] }) {
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
   const [role, setRole] = useState<Role>('citizen')
   const [name, setName] = useState('')
@@ -40,6 +40,8 @@ export function Login() {
         const { error: signInError } = await signIn.email({ email, password })
         if (signInError) throw new Error(signInError.message ?? 'Invalid email or password')
       }
+      // A full load so the server component re-reads the new session cookie.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = '/'
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -50,7 +52,7 @@ export function Login() {
 
   return (
     <main className="min-h-screen bg-[#d8c99d] text-[#10151c] md:grid md:grid-cols-2">
-      <section className="hidden p-12 md:flex md:flex-col md:justify-between lg:p-20">
+      <section className="hidden gap-10 p-12 md:flex md:flex-col md:justify-between lg:p-20">
         <div>
           <p className="mb-16 text-xs font-semibold uppercase tracking-[0.3em]">JAN SETU / DEHRADUN</p>
           <h1 className="max-w-xl text-6xl font-semibold leading-[1.04] tracking-[-0.05em] lg:text-7xl">
@@ -67,9 +69,9 @@ export function Login() {
           </p>
         </div>
         <div className="grid gap-5 text-sm">
-          <Feature icon={<Zap size={18} />} title="Geotagged evidence-first reporting" text="Photo-backed reports are classified, located on the map, and routed with an explainable confidence score." />
-          <Feature icon={<FileText size={18} />} title="Public spending ledger" text="See sanctioned budgets, contractor bids, awards, and warranty accountability in one place." />
-          <Feature icon={<ShieldCheck size={18} />} title="Four accountable roles" text="Citizens, department staff, contractors, and admins each see exactly the workspace they need." />
+          <Feature icon={<Zap size={18} />} title="Geotagged reporting" text="Reports are categorised by transparent rules, tagged with the nearest locality, and routed with a confidence score." />
+          <Feature icon={<FileText size={18} />} title="Tender and spending views" text="Explore budgets, awards, and warranty periods using a clearly labelled demonstration dataset." />
+          <Feature icon={<ShieldCheck size={18} />} title="Four roles" text="Citizens, department staff, contractors, and admins each get their own workspace." />
         </div>
       </section>
 
@@ -103,7 +105,7 @@ export function Login() {
               <>
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9ba5b2]">Continue as</p>
                 <div className="grid gap-2">
-                  {ROLE_OPTIONS.map((option) => (
+                  {ROLE_OPTIONS.filter((option) => roles.includes(option.value)).map((option) => (
                     <button
                       key={option.value}
                       type="button"
@@ -121,6 +123,8 @@ export function Login() {
                     </button>
                   ))}
                 </div>
+
+                {!roles.includes('admin') && <p className="text-xs text-[#8995a3]">Department and admin accounts are granted by an operator.</p>}
 
                 {role === 'department' && (
                   <label className="block text-xs">
@@ -158,7 +162,7 @@ export function Login() {
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs leading-5 text-[#74808e]">Jan Setu uses email and password authentication. Your data stays scoped to your account and role.</p>
+          <p className="mt-4 text-center text-xs leading-5 text-[#74808e]">Jan Setu uses email and password authentication.</p>
         </div>
       </section>
     </main>

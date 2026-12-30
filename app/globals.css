@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+:root { color-scheme: dark; --background: #10151c; --foreground: #f4f0e6; --card: #171d25; --card-foreground: #f4f0e6; --primary: #d8c99d; --primary-foreground: #10151c; --muted-foreground: #9ba5b2; --border: rgba(255,255,255,.1); --input: rgba(255,255,255,.15); --ring: #d8c99d; --chart-1: #d8c99d; --chart-2: #7fa5c9; --chart-3: #8fbf9f; --chart-4: #e0a05a; --chart-5: #c98fa8; }
+
+* { box-sizing: border-box; }
+html { background: #10151c; }
+body { margin: 0; background: #10151c; color: #f4f0e6; font-family: 'Noto Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { background: #d8c99d; color: #10151c; }

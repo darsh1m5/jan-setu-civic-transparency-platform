@@ -17,9 +17,9 @@ export function TenderLedger({ onOpen }: { onOpen: (tender: TenderRecord) => voi
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">CivicWise tender register</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">Jan Setu tender register</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Public Tender Ledger</h1>
-          <p className="mt-2 text-[#9ba5b2]">Sanctioned vs. actually spent per tender — the transparency layer, open for anyone to audit.</p>
+          <p className="mt-2 text-[#9ba5b2]">Sanctioned vs. spent per tender, shown with illustrative demonstration data.</p>
         </div>
         <label className="block text-xs">
           <span className="uppercase tracking-wide text-[#8995a3]">Filter department</span>
@@ -125,7 +125,7 @@ export function TenderDetail({ tender, onBack }: { tender: TenderRecord; onBack:
         <ol className="mt-4 space-y-4 border-l border-white/10 pl-4 text-sm">
           <li><span className="font-medium">Tender sanctioned</span><p className="text-[#8995a3]">{formatINR(tender.sanctioned)} approved for {tender.department}.</p></li>
           <li><span className="font-medium">Contractor engaged</span><p className="text-[#8995a3]">{tender.contractor} awarded the scope of work.</p></li>
-          <li><span className="font-medium">Spend recorded</span><p className="text-[#8995a3]">{formatINR(tender.spent)} disbursed against verified progress ({utilisation}% utilised).</p></li>
+          <li><span className="font-medium">Spend recorded</span><p className="text-[#8995a3]">{formatINR(tender.spent)} recorded in the demonstration dataset ({utilisation}% utilised).</p></li>
           <li><span className="font-medium">Warranty window</span><p className="text-[#8995a3]">Contractor remains liable for recurring defects until {tender.warrantyUntil}.</p></li>
         </ol>
       </div>

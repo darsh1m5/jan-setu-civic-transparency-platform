@@ -87,8 +87,9 @@ function ApplyForm({ tenderId, onDone, onCancel }: { tenderId: string; onDone: (
     setSubmitting(true)
     setError(null)
     try {
-      await applyToTender({ tenderId, companyName, proposalAmount, proposalText })
-      onDone()
+      const response = await applyToTender({ tenderId, companyName, proposalAmount, proposalText })
+      if (!response.ok) setError(response.error)
+      else onDone()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not submit your proposal.')
     } finally {
@@ -99,7 +100,7 @@ function ApplyForm({ tenderId, onDone, onCancel }: { tenderId: string; onDone: (
   return (
     <form onSubmit={submit} className="mt-4 space-y-3 border-t border-white/10 pt-4">
       <input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Company name" className="w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]" />
-      <input required type="number" min={0} value={proposalAmount} onChange={(e) => setProposalAmount(Number(e.target.value))} placeholder="Proposed amount (₹)" className="w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]" />
+      <input required type="number" min={1} value={proposalAmount || ''} onChange={(e) => setProposalAmount(Number(e.target.value))} placeholder="Proposed amount (₹)" className="w-full rounded-lg border border-white/10 bg-[#10151c] px-3 py-2 text-sm outline-none focus:border-[#d8c99d]" />
       <textarea required value={proposalText} onChange={(e) => setProposalText(e.target.value)} placeholder="Brief proposal notes" className="min-h-16 w-full resize-none rounded-lg border border-white/10 bg-[#10151c] p-3 text-sm outline-none focus:border-[#d8c99d]" />
       {error && <p className="rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-red-300">{error}</p>}
       <div className="flex gap-2">

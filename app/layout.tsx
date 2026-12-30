@@ -11,22 +11,8 @@ const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-sans' })
 export const metadata: Metadata = {
   title: 'Jan Setu — Civic Transparency & Tender Accountability for Dehradun',
   description: 'Evidence-backed civic reporting for Dehradun, connected to public tenders, contractors, spending, and warranty accountability.',
-  generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     apple: '/apple-icon.png',
   },
 }

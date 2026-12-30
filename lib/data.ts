@@ -29,7 +29,7 @@ export const CATEGORY_CONFIG: CategoryConfig[] = [
     label: 'Streetlight outage',
     department: 'Electricity Board',
     severity: 'High',
-    rationale: 'The description and image evidence match a public lighting asset failure.',
+    rationale: 'The description matches a public lighting asset failure.',
     strong: ['streetlight', 'street light', 'street lamp', 'lamp post', 'lamppost', 'light pole', 'no power', 'power cut'],
     weak: ['lamp', 'light', 'lights', 'pole', 'bulb', 'dark', 'flicker', 'flickering', 'not working', 'not lit', 'illumination', 'blackout', 'night', 'glow', 'dim', 'wire'],
   },

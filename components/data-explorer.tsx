@@ -60,9 +60,9 @@ export function DataExplorer() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">CivicWise data layer</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-[#d8c99d]">Jan Setu data layer</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em]">Data Explorer</h1>
-          <p className="mt-2 text-[#9ba5b2]">Filter, sort, search, and export the raw complaint records.</p>
+          <p className="mt-2 text-[#9ba5b2]">Filter, sort, search, and export the demonstration complaint records.</p>
         </div>
         <button onClick={exportCsv} className="flex items-center gap-2 rounded-lg bg-[#d8c99d] px-4 py-2.5 text-sm font-semibold text-[#10151c]">
           <Download size={16} /> Export CSV ({filtered.length})

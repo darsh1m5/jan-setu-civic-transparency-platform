@@ -6,7 +6,7 @@
 
 **A full-stack civic-tech platform that routes citizen complaints to departments and manages public tenders, with spending analytics on demonstration data.**
 
-[![Live demo](https://img.shields.io/badge/Live_demo-Open_Jan_Setu-d8c99d?style=for-the-badge&logo=vercel&logoColor=black)](https://jansetu-portal-iota.vercel.app/)
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_Jan_Setu-d8c99d?style=for-the-badge&logo=vercel&logoColor=black)](https://jansetu-dehradun.vercel.app/)
 
 [![CI](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
@@ -33,7 +33,7 @@ administrators publish tenders that contractors can bid on.
 
 > [!NOTE]
 > This is a hackathon prototype. The ledger and analytics use generated demonstration
-> data, not government records. The live demo may be an earlier build than this repository.
+> data, not government records.
 
 ## How it works
 

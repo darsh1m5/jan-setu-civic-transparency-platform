@@ -18,29 +18,10 @@ This is a prototype. It has not had an independent audit and is not claimed to b
 
 `tests/authorization.test.ts` exercises the role and ownership rules against a real database.
 
-## Fixed in the hardening pass
+## Operating a deployment
 
-| Issue | Severity | Fix |
-|---|---|---|
-| Anyone could register as admin or department staff | Critical | Sign-up hook restricts roles |
-| Any user could change their own role via `/api/auth/update-user` | Critical | Update hook rejects the fields |
-| `next` 16.3.3 and `better-auth` 1.7.3 had published critical advisories | Critical | Upgraded |
-| Any signed-in user could read all complaints | High | Admin only |
-| Any admin could read proposals for, award and edit any tender | Medium | Creator only |
-| Tenders could be re-awarded; writes were not atomic | Medium | Status condition and transaction |
-| Server actions accepted unchecked values | Medium | Validation layer |
-| TypeScript errors were ignored at build | Low | Bypass removed |
-
-## Existing deployments
-
-Accounts created before the fix keep whatever role they chose. After deploying, review them:
-
-```sql
-SELECT email, role, department, "createdAt" FROM "user" WHERE role IN ('admin', 'department') ORDER BY "createdAt";
-```
-
-Demote unknown ones with `pnpm user:set-role <email> citizen`. Also review tenders and
-complaint updates made by those accounts.
+Department and admin roles are granted with `pnpm user:set-role`. Review who holds
+them after each upgrade.
 
 ## Demo mode
 

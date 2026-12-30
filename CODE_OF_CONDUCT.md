@@ -16,6 +16,6 @@ publishing private information without permission.
 
 ## Reporting
 
-Contact the maintainer at **[add a contact address]**. Reports are handled in
+Contact the maintainer through their [GitHub profile](https://github.com/darsh1m5). Reports are handled in
 confidence. The maintainer may edit or remove content and may restrict
 participation by anyone who breaks these rules.

@@ -1,40 +1,58 @@
 <div align="center">
 
-<img src="public/icon.svg" width="84" alt="Jan Setu logo" />
+<img src="docs/assets/banner.svg" width="100%" alt="Jan Setu: from a civic complaint to a public tender" />
 
-# Jan Setu
+<br />
 
-**Civic issue reporting and public tender transparency, built around Dehradun.**
+**A full-stack civic-tech platform that routes citizen complaints to departments and manages public tenders, with spending analytics on demonstration data.**
 
-Civic-tech · Full-stack web application · Prototype
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_Jan_Setu-d8c99d?style=for-the-badge&logo=vercel&logoColor=black)](https://jansetu-portal-iota.vercel.app/)
 
-[**Live deployment**](https://jansetu-portal-iota.vercel.app/)
-
+[![CI](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle-4169E1?logo=postgresql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 
-[![CI](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/darsh1m5/jan-setu-civic-transparency-platform/actions/workflows/ci.yml)
-
-[Overview](#overview) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quick start](#quick-start) · [Engineering](#engineering-notes) · [Limitations](#limitations-and-roadmap) · [Docs](#documentation)
+[Overview](#overview) · [How it works](#how-it-works) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Engineering](#engineering-highlights) · [Quick start](#quick-start) · [Docs](#documentation)
 
 </div>
-
-> [!IMPORTANT]
-> The ledger and analytics use **generated demonstration data**. It is not government
-> data, real expenditure or verified civic information.
 
 ## Overview
 
 Reporting a pothole or a dead streetlight often ends in silence: it is unclear which
 department owns it, whether anyone is acting, and what public money relates to it.
 
-Jan Setu explores one approach: route each report to a department, let staff update its
-status, run tenders and contractor proposals in the same system, and show spending next
-to civic issues. Reporting and tendering work against a real database; the spending
-analysis is demonstrated on sample data and is **not yet connected** to live records.
+**Jan Setu** (*jan setu*, "people's bridge") connects those steps. Citizens report issues with a
+location, rules route each report to a department, staff update its progress, and
+administrators publish tenders that contractors can bid on.
+
+| 4 user roles | 8 issue categories | 5 departments | 47 automated tests |
+|:---:|:---:|:---:|:---:|
+
+> [!NOTE]
+> This is a hackathon prototype. The ledger and analytics use generated demonstration
+> data, not government records. The live demo may be an earlier build than this repository.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Citizen reports<br/>with geotag"] --> B["Rules classify<br/>and route"]
+  B --> C["Department updates<br/>status"]
+  D["Admin publishes<br/>tender"] --> E["Contractors<br/>apply"]
+  E --> F["Admin awards<br/>one proposal"]
+```
+
+Reports and tenders are not yet linked to each other; that is the next milestone.
+
+| Role | What they can do |
+|---|---|
+| **Citizen** | Report an issue, preview its category, track their reports |
+| **Department** | See reports routed to their department and update status |
+| **Contractor** | Browse open tenders and submit one proposal each |
+| **Admin** | Publish tenders, review proposals and award them |
 
 ## Features
 
@@ -56,7 +74,7 @@ analysis is demonstrated on sample data and is **not yet connected** to live rec
 
 ## Screenshots
 
-Captured from this codebase running locally with test accounts and demonstration data.
+Captured from the repository version running locally with test accounts and demonstration data.
 
 | Sign in | Report and classify |
 |---|---|
@@ -138,6 +156,16 @@ tests/              Unit and database integration tests
 docs/               Technical documentation
 ```
 
+## Engineering highlights
+
+- **Roles are decided on the server.** A sign-up hook rejects privileged roles and an update hook blocks self-promotion.
+- **Ownership lives in the query.** Department updates and tender awards filter by owner in the `WHERE` clause.
+- **Atomic awarding.** One transaction accepts a proposal and rejects the others; a status condition stops a second award.
+- **Errors users can read.** Mutations return expected failures as values, because Next.js hides thrown messages in production.
+- **Never trust the preview.** The browser previews the classification; the server recomputes it from the same inputs.
+- **Explainable classification.** Weighted phrases with a written rationale: [methodology](docs/classification-methodology.md).
+- **Small, testable analytics.** Least-squares regression and grouping are pure functions: [methodology](docs/analytics-methodology.md).
+
 ## Quick start
 
 Requires Node.js 22+, pnpm 10 and PostgreSQL.
@@ -174,16 +202,6 @@ are in the [setup guide](docs/setup-guide.md).
 
 \* Falls back to the Vercel URL when unset.
 
-## Engineering notes
-
-- **Roles are decided on the server.** A sign-up hook rejects privileged roles and an update hook blocks self-promotion.
-- **Ownership lives in the query.** Department updates and tender awards filter by owner in the `WHERE` clause.
-- **Atomic awarding.** One transaction accepts a proposal and rejects the others; a status condition stops a second award.
-- **Errors users can read.** Mutations return expected failures as values, because Next.js hides thrown messages in production.
-- **Never trust the preview.** The browser previews the classification; the server recomputes it from the same inputs.
-- **Explainable classification.** Weighted phrases with a written rationale: [methodology](docs/classification-methodology.md).
-- **Small, testable analytics.** Least-squares regression and grouping are pure functions: [methodology](docs/analytics-methodology.md).
-
 ## Testing
 
 ```bash
@@ -218,11 +236,17 @@ audit history, then evaluate a better classifier on labelled data. See
 [Setup](docs/setup-guide.md) ·
 [Contributing](docs/contribution-guide.md)
 
+## Team
 
+Built together at a hackathon by [Darsh Mahobia](https://github.com/darsh1m5) and a teammate.
 
-The initial application used v0 by Vercel. A later security, testing and documentation
-pass was done with AI assistance (Claude).
+The initial application was scaffolded with v0 by Vercel. A later security, testing and
+documentation pass was done with AI assistance (Claude).
 
 ## License
 
-No license has been chosen, so default copyright applies and reuse is not granted.
+No license has been chosen yet, so default copyright applies.
+
+<div align="center">
+<sub>If you find the idea useful, consider giving the repository a ⭐</sub>
+</div>

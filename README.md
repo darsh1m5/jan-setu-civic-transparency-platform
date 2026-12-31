@@ -32,7 +32,7 @@ administrators publish tenders that contractors can bid on.
 |:---:|:---:|:---:|:---:|
 
 > [!NOTE]
-> This is a hackathon prototype. The ledger and analytics use generated demonstration
+> Built for the Smart India Hackathon (SIH). This is a prototype: the ledger and analytics use generated demonstration
 > data, not government records.
 
 ## How it works
